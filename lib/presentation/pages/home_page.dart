@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/post.dart';
+import 'new_post_page.dart';
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+class HomePage extends StatefulWidget {
+  const HomePage({super.key, this.initialPosts = const []});
 
-  static final _posts = <Post>[
+  final List<Post> initialPosts;
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  late final List<Post> _posts =
+      List<Post>.from(widget.initialPosts.isEmpty ? _seed : widget.initialPosts);
+
+  static final _seed = <Post>[
     Post(
       id: 'post-ladder',
       kind: PostKind.have,
@@ -28,10 +39,26 @@ class HomePage extends StatelessWidget {
     ),
   ];
 
+  Future<void> _openForm() async {
+    final post = await Navigator.of(context).push<Post>(
+      MaterialPageRoute(builder: (context) => const NewPostPage()),
+    );
+    if (post == null) {
+      return;
+    }
+    setState(() => _posts.insert(0, post));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final posts = _posts;
     return Scaffold(
       appBar: AppBar(title: const Text('Swap')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _openForm,
+        tooltip: 'New post',
+        child: const Icon(Icons.add),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
@@ -44,11 +71,15 @@ class HomePage extends StatelessWidget {
             'See what neighbours have or need within walking distance.',
           ),
           const SizedBox(height: 24),
-          ..._posts.map(
+          ...posts.map(
             (post) => ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text('${post.kindLabel}: ${post.title}'),
-              subtitle: Text('${post.detail} · ${post.authorName}'),
+              subtitle: Text(
+                [post.detail, post.authorName]
+                    .whereType<String>()
+                    .join(' · '),
+              ),
             ),
           ),
         ],
