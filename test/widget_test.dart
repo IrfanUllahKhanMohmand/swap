@@ -39,4 +39,18 @@ void main() {
     expect(find.text('Have: Hammer'), findsOneWidget);
     expect(find.text('Amina'), findsOneWidget);
   });
+
+  testWidgets('filters have and need posts', (tester) async {
+    await tester.pumpWidget(const SwapApp());
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Have'));
+    await tester.pumpAndSettle();
+    expect(find.text('Have: Ladder'), findsOneWidget);
+    expect(find.text('Need: Drill'), findsNothing);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Need'));
+    await tester.pumpAndSettle();
+    expect(find.text('Need: Drill'), findsOneWidget);
+    expect(find.text('Have: Ladder'), findsNothing);
+  });
 }

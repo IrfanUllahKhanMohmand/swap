@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/post.dart';
 import 'new_post_page.dart';
 
+enum PostFilter { all, have, need }
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key, this.initialPosts = const []});
 
@@ -15,6 +17,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late final List<Post> _posts =
       List<Post>.from(widget.initialPosts.isEmpty ? _seed : widget.initialPosts);
+  PostFilter _filter = PostFilter.all;
 
   static final _seed = <Post>[
     Post(
@@ -39,6 +42,16 @@ class _HomePageState extends State<HomePage> {
     ),
   ];
 
+  List<Post> get _visible {
+    return switch (_filter) {
+      PostFilter.all => _posts,
+      PostFilter.have =>
+        _posts.where((post) => post.kind == PostKind.have).toList(),
+      PostFilter.need =>
+        _posts.where((post) => post.kind == PostKind.need).toList(),
+    };
+  }
+
   Future<void> _openForm() async {
     final post = await Navigator.of(context).push<Post>(
       MaterialPageRoute(builder: (context) => const NewPostPage()),
@@ -51,7 +64,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final posts = _posts;
+    final posts = _visible;
     return Scaffold(
       appBar: AppBar(title: const Text('Swap')),
       floatingActionButton: FloatingActionButton(
@@ -70,18 +83,42 @@ class _HomePageState extends State<HomePage> {
           const Text(
             'See what neighbours have or need within walking distance.',
           ),
-          const SizedBox(height: 24),
-          ...posts.map(
-            (post) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text('${post.kindLabel}: ${post.title}'),
-              subtitle: Text(
-                [post.detail, post.authorName]
-                    .whereType<String>()
-                    .join(' · '),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            children: [
+              FilterChip(
+                label: const Text('All'),
+                selected: _filter == PostFilter.all,
+                onSelected: (_) => setState(() => _filter = PostFilter.all),
+              ),
+              FilterChip(
+                label: const Text('Have'),
+                selected: _filter == PostFilter.have,
+                onSelected: (_) => setState(() => _filter = PostFilter.have),
+              ),
+              FilterChip(
+                label: const Text('Need'),
+                selected: _filter == PostFilter.need,
+                onSelected: (_) => setState(() => _filter = PostFilter.need),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (posts.isEmpty)
+            const Text('No posts in this filter.')
+          else
+            ...posts.map(
+              (post) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('${post.kindLabel}: ${post.title}'),
+                subtitle: Text(
+                  [post.detail, post.authorName]
+                      .whereType<String>()
+                      .join(' · '),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
