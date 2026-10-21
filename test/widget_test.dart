@@ -53,4 +53,15 @@ void main() {
     expect(find.text('Need: Drill'), findsOneWidget);
     expect(find.text('Have: Ladder'), findsNothing);
   });
+
+  testWidgets('opens post detail', (tester) async {
+    await tester.pumpWidget(const SwapApp());
+
+    await tester.tap(find.text('Have: Ladder'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Message neighbour'), findsOneWidget);
+    expect(find.text('Hassan'), findsOneWidget);
+    expect(find.textContaining('31.5204'), findsOneWidget);
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/post.dart';
 import 'new_post_page.dart';
+import 'post_detail_page.dart';
 
 enum PostFilter { all, have, need }
 
@@ -117,6 +118,14 @@ class _HomePageState extends State<HomePage> {
                       .whereType<String>()
                       .join(' · '),
                 ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => PostDetailPage(post: post),
+                    ),
+                  );
+                },
               ),
             ),
         ],
